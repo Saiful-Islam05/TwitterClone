@@ -105,7 +105,7 @@ if(app.Configuration.GetValue<bool>("Database:ApplyMigrationsOnStartup"))
 
 app.UseHttpsRedirection();
 
-app.UseCors(FrontendCors);
+ app.UseCors(FrontendCors);
 
 app.UseAuthentication();
 

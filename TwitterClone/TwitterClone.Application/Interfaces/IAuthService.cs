@@ -11,5 +11,7 @@ namespace TwitterClone.Application.Interfaces
     {
         AuthResponseDto? Login(LoginDto loginDto);
         bool ChangePassword(Guid userId, ChangePasswordDto changePasswordDto);
+        string? ForgotPassword(ForgotPasswordDto forgotPasswordDto);
+        bool ResetPassword(ResetPasswordDto resetPasswordDto);
     }
 }

@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using TwitterClone.Application.Dtos;
 using TwitterClone.Application.Interfaces;
 using TwitterClone.Application.Mappings;
+using System.Security.Cryptography;
 
 namespace TwitterClone.Application.Services
 {
@@ -62,6 +63,63 @@ namespace TwitterClone.Application.Services
             _userRepository.UpdateUser(user);
 
             return true;
+        }
+
+
+        
+        public string? ForgotPassword(ForgotPasswordDto forgotPasswordDto)
+        {
+            var user = _userRepository.GetUserByEmail(forgotPasswordDto.Email);
+
+            if (user is null)
+                return null;
+
+            var tokenBytes = RandomNumberGenerator.GetBytes(32);
+            var token = Convert.ToBase64String(tokenBytes)
+                .Replace('+', '-').Replace('/', '_').TrimEnd('=');
+
+           
+            user.PasswordResetTokenHash = HashToken(token);
+            user.PasswordResetExpiry = DateTime.UtcNow.AddMinutes(30);
+            user.MarkAsModified();
+            _userRepository.UpdateUser(user);
+
+            return token;
+        }
+
+        public bool ResetPassword(ResetPasswordDto resetPasswordDto)
+        {
+            var user = _userRepository.GetUserByEmail(resetPasswordDto.Email);
+
+            if (user is null ||
+                user.PasswordResetTokenHash is null ||
+                user.PasswordResetExpiry is null ||
+                user.PasswordResetExpiry < DateTime.UtcNow)
+            {
+                return false;
+            }
+
+            var givenHash = HashToken(resetPasswordDto.Token);
+            var tokenMatches = CryptographicOperations.FixedTimeEquals(
+                Encoding.UTF8.GetBytes(givenHash),
+                Encoding.UTF8.GetBytes(user.PasswordResetTokenHash));
+
+            if (!tokenMatches)
+                return false;
+
+            user.PasswordHash = _passwordHasher.Hash(user.ToDto(), resetPasswordDto.NewPassword);
+
+            user.PasswordResetTokenHash = null;
+            user.PasswordResetExpiry = null;
+            user.MarkAsModified();
+            _userRepository.UpdateUser(user);
+
+            return true;
+        }
+
+        private static string HashToken(string token)
+        {
+            return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(token)));
         }
 
 

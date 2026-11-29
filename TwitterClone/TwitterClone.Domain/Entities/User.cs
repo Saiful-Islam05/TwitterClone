@@ -53,6 +53,8 @@ namespace TwitterClone.Domain.Entities
         public string Username { get; set; } = string.Empty;
         public string Bio { get; set; } = string.Empty;
         public string? AvatarUrl { get; set; } = string.Empty;
+        public string? PasswordResetTokenHash { get; set; }
+        public DateTime? PasswordResetExpiry { get; set; }
 
         public List<UserRole>? UserRoles { get; set; }
 
