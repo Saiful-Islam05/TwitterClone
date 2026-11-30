@@ -50,6 +50,12 @@ namespace TwitterClone.Domain.Entities
             set { _passwordHash = value; }
         }
 
+        public string Username { get; set; } = string.Empty;
+        public string Bio { get; set; } = string.Empty;
+        public string? AvatarUrl { get; set; } = string.Empty;
+        public string? PasswordResetTokenHash { get; set; }
+        public DateTime? PasswordResetExpiry { get; set; }
+
         public List<UserRole>? UserRoles { get; set; }
 
         private List<Guid> _followers = new List<Guid>();
