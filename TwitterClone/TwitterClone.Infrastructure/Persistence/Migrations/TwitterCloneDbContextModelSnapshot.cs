@@ -401,6 +401,13 @@ namespace TwitterClone.Infrastructure.Persistence.Migrations
                             CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             CreatedBy = new Guid("00000000-0000-0000-0000-000000000001"),
                             Name = "Moderator"
+                        },
+                        new
+                        {
+                            Id = new Guid("ebbfaa00-d5f2-4a8c-a193-4638935923b8"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = new Guid("00000000-0000-0000-0000-000000000001"),
+                            Name = "SuperAdmin"
                         });
                 });
 
@@ -476,6 +483,30 @@ namespace TwitterClone.Infrastructure.Persistence.Migrations
                             CreatedBy = new Guid("00000000-0000-0000-0000-000000000001"),
                             PermissionId = new Guid("bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"),
                             RoleId = new Guid("33333333-3333-3333-3333-333333333333")
+                        },
+                        new
+                        {
+                            Id = new Guid("c0000000-0000-0000-0000-000000000001"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = new Guid("00000000-0000-0000-0000-000000000001"),
+                            PermissionId = new Guid("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"),
+                            RoleId = new Guid("ebbfaa00-d5f2-4a8c-a193-4638935923b8")
+                        },
+                        new
+                        {
+                            Id = new Guid("c0000000-0000-0000-0000-000000000002"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = new Guid("00000000-0000-0000-0000-000000000001"),
+                            PermissionId = new Guid("bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"),
+                            RoleId = new Guid("ebbfaa00-d5f2-4a8c-a193-4638935923b8")
+                        },
+                        new
+                        {
+                            Id = new Guid("c0000000-0000-0000-0000-000000000003"),
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedBy = new Guid("00000000-0000-0000-0000-000000000001"),
+                            PermissionId = new Guid("cccccccc-cccc-cccc-cccc-cccccccccccc"),
+                            RoleId = new Guid("ebbfaa00-d5f2-4a8c-a193-4638935923b8")
                         });
                 });
 

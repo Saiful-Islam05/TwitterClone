@@ -8,7 +8,7 @@ namespace TwitterClone.Domain.Entities
 {
     public class Permission : BaseEntity
     {
-        public Permission(Guid id) : base(id)
+        public Permission(Guid createdBy) : base(createdBy)
         {
 
         }

@@ -13,6 +13,7 @@ namespace TwitterClone.Domain.Constants
         public const string Admin = "Admin";
         public const string User = "User";
         public const string Moderator = "Moderator";
+        public const string SuperAdmin = "SuperAdmin";
     }
 
 
@@ -23,5 +24,8 @@ namespace TwitterClone.Domain.Constants
         public const string UsersRead = "users.read";
         public const string UsersDelete = "users.delete";
         public const string RolesManage = "roles.manage";
+
+        public static readonly string[] All = { UsersRead,UsersDelete,RolesManage};
+
     }
 }

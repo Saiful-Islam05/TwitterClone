@@ -56,7 +56,7 @@ namespace TwitterClone.Domain.Entities
         public string? PasswordResetTokenHash { get; set; }
         public DateTime? PasswordResetExpiry { get; set; }
 
-        public List<UserRole>? UserRoles { get; set; }
+        public List<UserRole> UserRoles { get; set; } = new List<UserRole>();
 
         private List<Guid> _followers = new List<Guid>();
         public List<Guid> _inCommingNotification = new List<Guid>();
