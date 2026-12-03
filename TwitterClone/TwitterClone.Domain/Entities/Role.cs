@@ -8,7 +8,7 @@ namespace TwitterClone.Domain.Entities
 {
     public class Role : BaseEntity
     {
-        public Role(Guid id) : base(id)
+        public Role(Guid createdBy) : base(createdBy)
         {
 
         }

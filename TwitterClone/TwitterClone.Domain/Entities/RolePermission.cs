@@ -9,7 +9,7 @@ namespace TwitterClone.Domain.Entities
 {
     public class RolePermission : BaseEntity
     {
-        public RolePermission(Guid id) : base(id)
+        public RolePermission(Guid createdBy) : base(createdBy)
         {
 
         }
