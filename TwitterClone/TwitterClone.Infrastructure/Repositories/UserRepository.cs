@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Microsoft.EntityFrameworkCore;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -55,9 +56,16 @@ namespace TwitterClone.Infrastructure.Repositories
 
         public User? GetUserById(Guid id)
         {
-            //return _users.SingleOrDefault(u => u.Id == id);
+            var userQueryable = _context?.Users
+                .Include(u => u.UserRoles)
+                    .ThenInclude(ur => ur.Role)
+                        .ThenInclude(r => r.RolePermissions)
+                            .ThenInclude(rp => rp.Permission)
+                .Where(u => u.Id == id);
 
-            return _context?.Users.SingleOrDefault(u => u.Id == id);
+            var queryString = userQueryable?.ToQueryString(); // Get the SQL query string
+
+            return userQueryable?.SingleOrDefault();
 
         }
 
@@ -69,8 +77,16 @@ namespace TwitterClone.Infrastructure.Repositories
 
         public User? GetUserByEmail(string email)
         {
-            //return _users.SingleOrDefault(u => u.Email == email);
-            return _context?.Users.SingleOrDefault(u => u.Email == email);
+            var userQueryable = _context?.Users
+                .Include(u => u.UserRoles)
+                    .ThenInclude(ur => ur.Role)
+                        .ThenInclude(r => r.RolePermissions)
+                            .ThenInclude(rp => rp.Permission)
+                .Where(u => u.Email == email);
+
+                var queryString = userQueryable?.ToQueryString(); // Get the SQL query string
+
+            return userQueryable?.SingleOrDefault();
         }
 
         public void AddUserRole(UserRole userRole)

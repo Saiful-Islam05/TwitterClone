@@ -68,6 +68,16 @@ var jwtSettings = builder.Configuration.GetSection("JwtSettings").Get<JwtSetting
     ?? throw new InvalidOperationException("JwtSettings section is missing in appsettings.");
 builder.Services.AddSingleton(jwtSettings);
 
+builder.Services.AddAuthorization(options =>
+{
+    // One policy per permission: "the token has a permission claim with this value".
+    foreach (var permission in PermissionNames.All)
+    {
+        options.AddPolicy(permission, policy => policy.RequireClaim(PermissionNames.ClaimType, permission));
+    }
+});
+
+
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
