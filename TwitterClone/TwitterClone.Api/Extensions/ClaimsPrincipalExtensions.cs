@@ -1,17 +1,15 @@
-﻿using System.Security.Claims;
+﻿using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
 namespace TwitterClone.Api.Extensions
 {
     public static class ClaimsPrincipalExtensions
     {
+        // Only call this inside [Authorize] actions - the token is guaranteed there.
         public static Guid GetUserId(this ClaimsPrincipal user)
         {
-            var value = user.FindFirstValue(ClaimTypes.NameIdentifier)
-                        ?? user.FindFirstValue("sub");
-
-            if (value is null || !Guid.TryParse(value, out var userId))
-                throw new UnauthorizedAccessException("User id claim is missing or invalid.");
-
-            return userId;
+            var sub = user.FindFirstValue(JwtRegisteredClaimNames.Sub);
+            return Guid.Parse(sub!);
         }
     }
+
 }

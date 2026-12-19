@@ -1,6 +1,7 @@
 ﻿using TwitterClone.Application.Dtos;
 using TwitterClone.Application.Interfaces;
 using TwitterClone.Application.Mappings;
+using TwitterClone.Domain.Constants;
 using TwitterClone.Domain.Entities;
 
 namespace TwitterClone.Application.Services
@@ -34,15 +35,24 @@ namespace TwitterClone.Application.Services
                 return null;
             }
 
-            var createdUser = _userRepository.AddUser(new User()
+            var user = new User()
             {
                 FirstName = createUserDto.FirstName.Trim(),
                 LastName = createUserDto.LastName.Trim(),
-                Email = createUserDto.Email.Trim(),
                 Username = createUserDto.Username.Trim(),
+                Email = createUserDto.Email.Trim(),
                 PasswordHash = _passwordHasher.Hash(createUserDto.ToDto(), createUserDto.Password),
-            });
+               
+            };
 
+            // Every new account starts as a normal user. Nobody picks their own role at sign-up.
+            var userRole = _roleRepository.GetRoleByName(RoleNames.User)
+                ?? throw new InvalidOperationException($"The '{RoleNames.User}' role is missing. Did you run the migration?");
+
+            user.UserRoles.Add(new UserRole(Guid.NewGuid()) { Role = userRole });
+
+            var createdUser = _userRepository.AddUser(user);
+           
             return createdUser.ToDto();
         }
 
