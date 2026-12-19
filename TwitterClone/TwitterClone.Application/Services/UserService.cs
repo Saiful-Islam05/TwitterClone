@@ -8,39 +8,14 @@ namespace TwitterClone.Application.Services
     public class UserService : IUserService
     {
         private readonly IUserRepository _userRepository;
-        private readonly ITweetRepository _tweetRepository;
-        private readonly ITweetService _tweetService;
-        private readonly ILikeRepository _likeRepository;
-        private readonly IBookmarkRepository _bookmarkRepository;
-        private readonly IRetweetRepository _retweetRepository;
-        private readonly IFollowRepository _followRepository;
-        private readonly IMessageRepository _messageRepository;
-        private readonly INotificationRepository _notificationRepository;
         private readonly IPasswordHasher _passwordHasher;
 
         public UserService(
-            IUserRepository userRepository,
-            ITweetRepository tweetRepository,
-            ITweetService tweetService,
-            ILikeRepository likeRepository,
-            IBookmarkRepository bookmarkRepository,
-            IRetweetRepository retweetRepository,
-            IFollowRepository followRepository,
-            IMessageRepository messageRepository,
-            INotificationRepository notificationRepository,
-            IPasswordHasher passwordHasher)
+        IUserRepository userRepository,
+        IPasswordHasher passwordHasher)
         {
             _userRepository = userRepository;
-            _tweetRepository = tweetRepository;
-            _tweetService = tweetService;
-            _likeRepository = likeRepository;
-            _bookmarkRepository = bookmarkRepository;
-            _retweetRepository = retweetRepository;
-            _followRepository = followRepository;
-            _messageRepository = messageRepository;
-            _notificationRepository = notificationRepository;
             _passwordHasher = passwordHasher;
-
         }
 
         public UserDto? CreateUser(CreateUserDto createUserDto)
@@ -71,31 +46,7 @@ namespace TwitterClone.Application.Services
             return createdUser.ToDto();
         }
 
-        public bool DeleteUser(Guid id)
-        {
-            var user = _userRepository.GetUserById(id);
-
-            if (user == null)
-            {
-                return false;
-            }
-
-           
-            foreach (var tweet in _tweetRepository.GetTweetsByUserId(id))
-            {
-                _tweetService.DeleteTweet(tweet.Id);
-            }
-
-           
-            _likeRepository.DeleteLikesByUserId(id);
-            _bookmarkRepository.DeleteBookmarksByUserId(id);
-            _retweetRepository.DeleteRetweetsByUserId(id);
-            _followRepository.DeleteFollowsByUserId(id);
-            _messageRepository.DeleteMessagesByUserId(id);
-            _notificationRepository.DeleteNotificationsByUserId(id);
-
-            return _userRepository.DeleteUser(user);
-        }
+     
 
         public UserDto? GetUserById(Guid id)
         {

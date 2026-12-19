@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using TwitterClone.Application.Interfaces;
 using TwitterClone.Domain.Entities;
 using TwitterClone.Infrastructure.Persistence;
+using Microsoft.EntityFrameworkCore;
 
 namespace TwitterClone.Infrastructure.Repositories
 {
@@ -55,9 +56,12 @@ namespace TwitterClone.Infrastructure.Repositories
 
         public User? GetUserById(Guid id)
         {
-            //return _users.SingleOrDefault(u => u.Id == id);
-
-            return _context?.Users.SingleOrDefault(u => u.Id == id);
+            return _context?.Users
+        .Include(u => u.UserRoles)
+            .ThenInclude(ur => ur.Role)
+                .ThenInclude(r => r!.RolePermissions)!
+                    .ThenInclude(rp => rp.Permission)
+        .SingleOrDefault(u => u.Id == id);
 
         }
 

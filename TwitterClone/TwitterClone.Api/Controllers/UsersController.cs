@@ -12,9 +12,11 @@ namespace TwitterClone.Api.Controllers
     public class UsersController: ControllerBase
     {
         private readonly IUserService _userService;
-        public UsersController(IUserService userService)
+        private readonly IUserDataCleanupService _userDataCleanupService;
+        public UsersController(IUserService userService, IUserDataCleanupService userDataCleanupService)
         {
             _userService = userService;
+            _userDataCleanupService = userDataCleanupService;
         }
    
 
@@ -88,9 +90,9 @@ namespace TwitterClone.Api.Controllers
         [HttpDelete("{id}")]
         public IActionResult DeleteUser([FromRoute] Guid id)
         {
-            var isDeleted = _userService.DeleteUser(id);
+            var isDeleted = _userDataCleanupService.DeleteUser(id);
 
-            if(isDeleted==false)
+            if (isDeleted==false)
             {
                 return NotFound();
             }
