@@ -17,10 +17,12 @@ namespace TwitterClone.Api.Controllers
     {
         private readonly IUserService _userService;
         private readonly IUserDataCleanupService _userDataCleanupService;
-        public UsersController(IUserService userService, IUserDataCleanupService userDataCleanupService)
+        private readonly IUserRoleService _userRoleService;
+        public UsersController(IUserService userService, IUserDataCleanupService userDataCleanupService, IUserRoleService userRoleService)
         {
             _userService = userService;
             _userDataCleanupService = userDataCleanupService;
+            _userRoleService = userRoleService;
         }
    
         // api/users
@@ -153,7 +155,7 @@ namespace TwitterClone.Api.Controllers
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         public IActionResult SetRoles([FromRoute] Guid id, [FromBody] SetUserRolesDto setUserRolesDto)
         {
-            var result = _userService.SetRoles(
+            var result = _userRoleService.SetRoles(
                 User.GetUserId(),
                 User.IsInRole(RoleNames.SuperAdmin),
                 id,
