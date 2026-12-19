@@ -9,6 +9,6 @@ namespace TwitterClone.Application.Interfaces
 {
     public interface IUserRoleService
     {
-        SetRolesResult SetRoles(Guid userId, IEnumerable<string> roleNames, Guid? actorId = null);
+        SetRolesResult SetRoles(Guid actorId, bool actorIsSuperAdmin, Guid userId, List<string> roleNames);
     }
 }

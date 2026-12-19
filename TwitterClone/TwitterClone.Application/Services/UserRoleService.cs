@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using TwitterClone.Application.Dtos;
+﻿using TwitterClone.Application.Dtos;
 using TwitterClone.Application.Interfaces;
 using TwitterClone.Application.Mappings;
 using TwitterClone.Domain.Constants;
@@ -22,71 +17,76 @@ namespace TwitterClone.Application.Services
             _roleRepository = roleRepository;
         }
 
-        public SetRolesResult SetRoles(Guid userId, IEnumerable<string> roleNames, Guid? actorId = null)
+        public SetRolesResult SetRoles(Guid actorId, bool actorIsSuperAdmin, Guid userId, List<string> roleNames)
         {
+            
+            if (actorId == userId)
+            {
+                return SetRolesResult.NotAllowed("Users cannot change their own roles.");
+            }
+
             var user = _userRepository.GetUserById(userId);
-            if (user == null)
+
+            if (user is null)
             {
                 return SetRolesResult.NotFound();
             }
 
+            var current = user.UserRoles.Select(ur => ur.Role.Name).ToHashSet();
+
+            
+            if (current.Contains(RoleNames.SuperAdmin))
+            {
+                return SetRolesResult.NotAllowed("The super admin's roles are set in configuration.");
+            }
+
+            
+            if (current.Contains(RoleNames.Admin) && !actorIsSuperAdmin)
+            {
+                return SetRolesResult.NotAllowed("Only the super admin can change an admin's roles.");
+            }
+
+            
+            var rolesByName = _roleRepository.GetRoles().ToDictionary(r => r.Name, StringComparer.OrdinalIgnoreCase);
+
             var requested = roleNames
-                .Where(n => !string.IsNullOrWhiteSpace(n))
-                .Select(n => n.Trim())
-                .Distinct()
+                .Where(name => !string.IsNullOrWhiteSpace(name))
+                .Select(name => name.Trim())
+                .Append(RoleNames.User) // Rule 5
                 .ToList();
 
-            if (requested.Count == 0)
+            var unknown = requested.FirstOrDefault(name => !rolesByName.ContainsKey(name));
+            if (unknown is not null)
             {
-                return SetRolesResult.Invalid("At least one role is required.");
+                return SetRolesResult.Invalid($"Unknown role '{unknown}'.");
             }
 
-            if (user.UserRoles.Any(ur => ur.Role?.Name == RoleNames.SuperAdmin))
+            var wanted = requested.Select(name => rolesByName[name].Name).ToHashSet();
+
+         
+            if (wanted.Contains(RoleNames.SuperAdmin))
             {
-                return SetRolesResult.NotAllowed("A SuperAdmin's roles cannot be changed.");
+                return SetRolesResult.NotAllowed("The SuperAdmin role is set in configuration only.");
             }
 
-            var roles = new List<Role>();
-            foreach (var name in requested)
+            
+            if (wanted.Contains(RoleNames.Admin) && !actorIsSuperAdmin)
             {
-                if (name == RoleNames.SuperAdmin)
-                {
-                    return SetRolesResult.NotAllowed("SuperAdmin cannot be assigned.");
-                }
-
-                var role = _roleRepository.GetRoleByName(name);
-                if (role == null)
-                {
-                    return SetRolesResult.Invalid($"Role '{name}' does not exist.");
-                }
-
-                roles.Add(role);
+                return SetRolesResult.NotAllowed("Only the super admin can grant the Admin role.");
             }
 
-            var toRemove = user.UserRoles
-                .Where(ur => roles.All(r => r.Id != ur.RoleId))
-                .ToList();
-
-            var toAdd = roles
-                .Where(r => user.UserRoles.All(ur => ur.RoleId != r.Id))
-                .ToList();
-
-            foreach (var userRole in toRemove)
+            foreach (var userRole in user.UserRoles.Where(ur => !wanted.Contains(ur.Role.Name)).ToList())
             {
                 _userRepository.RemoveUserRole(userRole);
             }
 
-            foreach (var role in toAdd)
+            foreach (var name in wanted.Where(name => !current.Contains(name)))
             {
-                _userRepository.AddUserRole(new UserRole(actorId ?? user.Id)
-                {
-                    UserId = user.Id,
-                    RoleId = role.Id
-                });
+                _userRepository.AddUserRole(new UserRole(Guid.NewGuid()) { UserId = user.Id, RoleId = rolesByName[name].Id });
             }
 
-            var updated = _userRepository.GetUserById(userId)!;
-            return SetRolesResult.Ok(updated.ToDto());
+            
+            return SetRolesResult.Ok(_userRepository.GetUserById(userId)!.ToDto());
         }
     }
 }
