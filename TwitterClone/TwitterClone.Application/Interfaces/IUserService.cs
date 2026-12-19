@@ -12,7 +12,7 @@ namespace TwitterClone.Application.Interfaces
         UserDto? CreateUser(CreateUserDto createUserDto);
         UserDto? GetUserById(Guid id);
         UserDto? UpdateUser(Guid id,UpdateUserDto updateUserDto);
-        
+        UserDto? UpdateUserPhoneNumber(Guid id, string phoneNumber);
         List<UserDto> GetUsers();
     }
 }
