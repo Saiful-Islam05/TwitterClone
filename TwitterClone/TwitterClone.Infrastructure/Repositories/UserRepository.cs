@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using TwitterClone.Application.Interfaces;
 using TwitterClone.Domain.Entities;
 using TwitterClone.Infrastructure.Persistence;
+using Microsoft.EntityFrameworkCore;
 
 namespace TwitterClone.Infrastructure.Repositories
 {

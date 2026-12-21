@@ -13,8 +13,6 @@ namespace TwitterClone.Application.Interfaces
         UserDto? GetUserById(Guid id);
         UserDto? UpdateUser(Guid id,UpdateUserDto updateUserDto);
         UserDto? UpdateUserPhoneNumber(Guid id, string phoneNumber);
-        bool DeleteUser(Guid id);
         List<UserDto> GetUsers();
-        SetRolesResult SetRoles(Guid actorId,bool actorIsSuperAdmin,Guid userId, List<string> roleNames);
     }
 }

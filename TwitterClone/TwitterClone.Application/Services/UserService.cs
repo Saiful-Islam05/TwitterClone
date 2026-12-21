@@ -9,42 +9,17 @@ namespace TwitterClone.Application.Services
     public class UserService : IUserService
     {
         private readonly IUserRepository _userRepository;
-        private readonly ITweetRepository _tweetRepository;
-        private readonly ITweetService _tweetService;
-        private readonly ILikeRepository _likeRepository;
-        private readonly IBookmarkRepository _bookmarkRepository;
-        private readonly IRetweetRepository _retweetRepository;
-        private readonly IFollowRepository _followRepository;
-        private readonly IMessageRepository _messageRepository;
-        private readonly INotificationRepository _notificationRepository;
         private readonly IPasswordHasher _passwordHasher;
         private readonly IRoleRepository _roleRepository;
 
         public UserService(
-            IUserRepository userRepository,
-            ITweetRepository tweetRepository,
-            ITweetService tweetService,
-            ILikeRepository likeRepository,
-            IBookmarkRepository bookmarkRepository,
-            IRetweetRepository retweetRepository,
-            IFollowRepository followRepository,
-            IMessageRepository messageRepository,
-            INotificationRepository notificationRepository,
-            IPasswordHasher passwordHasher,
-            IRoleRepository roleRepository)
+        IUserRepository userRepository,
+        IPasswordHasher passwordHasher,
+        IRoleRepository roleRepository)
         {
             _userRepository = userRepository;
-            _tweetRepository = tweetRepository;
-            _tweetService = tweetService;
-            _likeRepository = likeRepository;
-            _bookmarkRepository = bookmarkRepository;
-            _retweetRepository = retweetRepository;
-            _followRepository = followRepository;
-            _messageRepository = messageRepository;
-            _notificationRepository = notificationRepository;
             _passwordHasher = passwordHasher;
             _roleRepository = roleRepository;
-
         }
 
         public UserDto? CreateUser(CreateUserDto createUserDto)
@@ -84,31 +59,7 @@ namespace TwitterClone.Application.Services
             return createdUser.ToDto();
         }
 
-        public bool DeleteUser(Guid id)
-        {
-            var user = _userRepository.GetUserById(id);
-
-            if (user == null)
-            {
-                return false;
-            }
-
-           
-            foreach (var tweet in _tweetRepository.GetTweetsByUserId(id))
-            {
-                _tweetService.DeleteTweet(tweet.Id);
-            }
-
-           
-            _likeRepository.DeleteLikesByUserId(id);
-            _bookmarkRepository.DeleteBookmarksByUserId(id);
-            _retweetRepository.DeleteRetweetsByUserId(id);
-            _followRepository.DeleteFollowsByUserId(id);
-            _messageRepository.DeleteMessagesByUserId(id);
-            _notificationRepository.DeleteNotificationsByUserId(id);
-
-            return _userRepository.DeleteUser(user);
-        }
+     
 
         public UserDto? GetUserById(Guid id)
         {
@@ -161,78 +112,6 @@ namespace TwitterClone.Application.Services
             _userRepository.UpdateUser(user);
 
             return user.ToDto();
-        }
-
-        public SetRolesResult SetRoles(Guid actorId, bool actorIsSuperAdmin, Guid userId, List<string> roleNames)
-        {
-            // Rule 1: Only super admins can assign roles to other users.
-            if (actorId == userId)
-            {
-                return SetRolesResult.NotAllowed("Users cannot change their own roles.");
-            }
-
-            var user = _userRepository.GetUserById(userId);
-
-            if(user is null)
-            {
-                return SetRolesResult.NotFound();
-            }
-
-            var current = user.UserRoles.Select(ur => ur.Role.Name).ToHashSet();
-
-            // Rule 2
-            if (current.Contains(RoleNames.SuperAdmin))
-            {
-                return SetRolesResult.NotAllowed("The super admin's roles are set in configuration.");
-            }
-
-            // Rule 4: editing an admin
-            if (current.Contains(RoleNames.Admin) && !actorIsSuperAdmin)
-            {
-                return SetRolesResult.NotAllowed("Only the super admin can change an admin's roles.");
-            }
-
-            // Match names case-insensitively, then use the stored spelling.
-            var rolesByName = _roleRepository.GetRoles().ToDictionary(r => r.Name, StringComparer.OrdinalIgnoreCase);
-
-            var requested = roleNames
-                .Where(name => !string.IsNullOrWhiteSpace(name))
-                .Select(name => name.Trim())
-                .Append(RoleNames.User) // Rule 5
-                .ToList();
-
-            var unknown = requested.FirstOrDefault(name => !rolesByName.ContainsKey(name));
-            if (unknown is not null)
-            {
-                return SetRolesResult.Invalid($"Unknown role '{unknown}'.");
-            }
-
-            var wanted = requested.Select(name => rolesByName[name].Name).ToHashSet();
-
-            // Rule 3
-            if (wanted.Contains(RoleNames.SuperAdmin))
-            {
-                return SetRolesResult.NotAllowed("The SuperAdmin role is set in configuration only.");
-            }
-
-            // Rule 4: granting Admin
-            if (wanted.Contains(RoleNames.Admin) && !actorIsSuperAdmin)
-            {
-                return SetRolesResult.NotAllowed("Only the super admin can grant the Admin role.");
-            }
-
-            foreach (var userRole in user.UserRoles.Where(ur => !wanted.Contains(ur.Role.Name)).ToList())
-            {
-                _userRepository.RemoveUserRole(userRole);
-            }
-
-            foreach (var name in wanted.Where(name => !current.Contains(name)))
-            {
-                _userRepository.AddUserRole(new UserRole(Guid.NewGuid()) { UserId = user.Id, RoleId = rolesByName[name].Id });
-            }
-
-            // Reload, so the DTO has every role and permission name.
-            return SetRolesResult.Ok(_userRepository.GetUserById(userId)!.ToDto());
         }
     }
 }

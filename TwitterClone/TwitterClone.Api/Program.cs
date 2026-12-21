@@ -21,6 +21,8 @@ builder.Services.AddControllers();
 // User
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IUserService, UserService>();
+builder.Services.AddScoped<IUserRoleService, UserRoleService>();
+builder.Services.AddScoped<IUserDataCleanupService, UserDataCleanupService>();
 
 // Tweet
 builder.Services.AddScoped<ITweetRepository, TweetRepository>();
