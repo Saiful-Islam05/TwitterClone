@@ -6,14 +6,13 @@ using System.Threading.Tasks;
 
 namespace TwitterClone.Domain.Entities
 {
-    public class Tweet : BaseEntity,ILikable
+    public class Tweet : BaseEntity, ILikable
     {
         private Guid _userid;
         private string _content;
         private int _likes;
 
         public static int MaxContentLength = 200;
-
 
         // EF Core-এর জন্য
         private Tweet() { }
@@ -23,7 +22,7 @@ namespace TwitterClone.Domain.Entities
             _content = content;
         }
 
-       public Tweet(Guid userId, string content): base(Guid.NewGuid())
+        public Tweet(Guid userId, string content) : base(Guid.NewGuid())
         {
             _userid = userId;
             _content = content;
@@ -35,7 +34,7 @@ namespace TwitterClone.Domain.Entities
             set { _userid = value; }
         }
 
-        public User? user {get; set;}
+        public User User { get; private set; } = null!;
 
         public string Content
         {
@@ -59,6 +58,7 @@ namespace TwitterClone.Domain.Entities
             _userid = userId;
             _content = content;
         }
+
         public override string DescribeRecord()
         {
             var baseRecord = base.DescribeRecord();
@@ -67,12 +67,7 @@ namespace TwitterClone.Domain.Entities
 
         public bool CanBeLiked()
         {
-            if(string.IsNullOrWhiteSpace(Content))
-            {
-                return false;
-            }
-
-            return true;
+            return !string.IsNullOrWhiteSpace(Content);
         }
     }
 }

@@ -12,6 +12,11 @@ namespace TwitterClone.Application.Dtos
         public string Content { get; set; } = string.Empty;  
         public Guid UserId { get; set; }     
         public DateTime CreatedAt { get; set; }
-        public DateTime? ModifiedAt { get; set; }   
+        public DateTime? ModifiedAt { get; set; }
+
+        public required string AuthorName { get; set; }
+        public required string AuthorUsername { get; set; }
+        public string? AuthorAvatarUrl { get; set; }
+
     }
 }

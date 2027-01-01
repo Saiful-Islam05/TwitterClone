@@ -11,10 +11,18 @@ namespace TwitterClone.Infrastructure.Persistence.Configurations
             builder.ToTable("tweets");
             builder.HasKey(t => t.Id);
 
-            builder.Property(t => t.UserId).IsRequired();
+            builder.Property(t => t.UserId)
+           .HasColumnName("UserId")
+           .IsRequired();
             builder.Property(t => t.Content).IsRequired();
-                
-            builder.HasOne(t => t.user).WithMany().HasForeignKey(t => t.UserId).IsRequired();
+
+            
+
+        builder.HasOne(t => t.User)
+       .WithMany()
+       .HasForeignKey(t => t.UserId);
+
+
         }
     }
 }

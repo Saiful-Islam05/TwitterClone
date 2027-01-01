@@ -26,7 +26,9 @@ namespace TwitterClone.Application.Generics
             {
                 Id = Guid.NewGuid(),
                 UserId = Guid.NewGuid(),
-                Content = ""
+                Content = "",
+                AuthorName = "Test User",
+                AuthorUsername = "testuser"
             };
 
 

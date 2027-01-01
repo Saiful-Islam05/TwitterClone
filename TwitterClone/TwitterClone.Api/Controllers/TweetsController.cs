@@ -1,12 +1,14 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using TwitterClone.Application.Dtos;
-using TwitterClone.Domain.Entities;
-using TwitterClone.Application.Interfaces;
 using System.Runtime;
-using TwitterClone.Utilities.Extensions;
+using TwitterClone.Api.Extensions;
+using TwitterClone.Application.Dtos;
 using TwitterClone.Application.Generics;
+using TwitterClone.Application.Interfaces;
+using TwitterClone.Domain.Entities;
+using TwitterClone.Utilities.Extensions;
+using TwitterClone.Api.Extensions;
 
 namespace TwitterClone.Api.Controllers
 {
@@ -123,22 +125,28 @@ namespace TwitterClone.Api.Controllers
 
 
         // POST /api/tweets
+
         [HttpPost]
         public IActionResult CreateTweet([FromBody] CreateTweetDto createTweetDto)
         {
-            
-            var createdTweet = _tweetService.CreateTweet(createTweetDto);
+            var createdTweet = _tweetService.CreateTweet(User.GetUserId(), createTweetDto);
 
-            if(createdTweet is null)
+            if (createdTweet == null)
             {
-                return BadRequest("A error occurred while creating the tweet.");
+                return BadRequest("Your account no longer exists.");
             }
 
-
-          return Ok(createdTweet);
-
+            return CreatedAtAction(nameof(GetTweetById), new { id = createdTweet.Id }, createdTweet);
         }
 
+
+        // GET /api/tweets/feed?page=1&pageSize=20
+        [HttpGet("feed")]
+        [ProducesResponseType(typeof(FeedPageDto), StatusCodes.Status200OK)]
+        public IActionResult GetFeed([FromQuery] int page = 1, [FromQuery] int pageSize = 20)
+        {
+            return Ok(_tweetService.GetFeed(page, pageSize));
+        }
 
         [HttpPut("{id}")]
         public IActionResult UpdateTweet([FromRoute] Guid id, [FromBody] UpdateTweetDto updateTweetDto)
