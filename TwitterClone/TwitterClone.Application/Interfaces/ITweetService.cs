@@ -9,7 +9,9 @@ namespace TwitterClone.Application.Interfaces
 {
     public interface ITweetService
     {
-        TweetDto? CreateTweet(CreateTweetDto createTweetDto);
+        FeedPageDto GetFeed(int page, int pageSize);
+
+        TweetDto? CreateTweet(Guid userId, CreateTweetDto createTweetDto);
 
        
         TweetDto? GetTweetById(Guid id);
